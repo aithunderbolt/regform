@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# FastAPI / Backend
+server/venv/
+server/static/banners/*
+server/static/uploads/*
+!server/static/banners/.gitkeep
+!server/static/uploads/.gitkeep
+server/db/forms/*.db
+server/*.db
+*.log
+
+# Node / Frontend
+node_modules/
+client/node_modules/
+client/dist/
+client/.vite/
+.pnpm-store/
+*.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
