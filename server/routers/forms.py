@@ -18,8 +18,9 @@ def get_public_link(form_id: str) -> str:
 def create_new_form(form: FormCreate):
     """Create a new registration form"""
     try:
-        # Sort fields by order
-        fields_list = [field.model_dump() for field in sorted(form.fields, key=lambda x: x.order)]
+        # Sort fields by order and convert to dict
+        sorted_fields = sorted(form.fields, key=lambda x: x.order)
+        fields_list = [field.model_dump() for field in sorted_fields]
         
         form_data = create_form(
             title=form.title,
@@ -93,7 +94,9 @@ def update_existing_form(form_id: str, form_update: FormUpdate):
         update_data = form_update.model_dump(exclude_unset=True)
         
         if 'fields' in update_data and update_data['fields']:
-            update_data['fields'] = [field.model_dump() for field in sorted(update_data['fields'], key=lambda x: x.order)]
+            # Sort fields by order (they're already dicts after model_dump)
+            sorted_fields = sorted(update_data['fields'], key=lambda x: x.get('order', 0))
+            update_data['fields'] = sorted_fields
         
         updated_form = update_form(form_id, **update_data)
         
