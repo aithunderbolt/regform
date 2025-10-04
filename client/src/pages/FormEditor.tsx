@@ -27,6 +27,8 @@ export default function FormEditor() {
   const [description, setDescription] = useState('')
   const [banner, setBanner] = useState('')
   const [isActive, setIsActive] = useState(true)
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [fields, setFields] = useState<FieldConfig[]>([])
   const [saving, setSaving] = useState(false)
   const [uploadingBanner, setUploadingBanner] = useState(false)
@@ -45,6 +47,8 @@ export default function FormEditor() {
       setDescription(form.description || '')
       setBanner(form.banner || '')
       setIsActive(form.is_active)
+      setStartDate(form.start_date ? form.start_date.slice(0, 16) : '')
+      setEndDate(form.end_date ? form.end_date.slice(0, 16) : '')
       setFields(form.fields)
     } catch (error) {
       toast.error('Failed to load form')
@@ -126,6 +130,8 @@ export default function FormEditor() {
         banner,
         fields,
         is_active: isActive,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
       })
       toast.success('Form updated successfully')
       navigate('/')
@@ -211,6 +217,34 @@ export default function FormEditor() {
               </label>
             </div>
 
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Start Date (Optional)
+                </label>
+                <input
+                  type="datetime-local"
+                  className="input"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+                <p className="text-xs text-gray-500 mt-1">Form becomes active on this date</p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  End Date (Optional)
+                </label>
+                <input
+                  type="datetime-local"
+                  className="input"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
+                <p className="text-xs text-gray-500 mt-1">Form closes on this date</p>
+              </div>
+            </div>
+
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -220,7 +254,7 @@ export default function FormEditor() {
                 className="w-4 h-4 text-primary-600 rounded"
               />
               <label htmlFor="isActive" className="text-sm font-medium text-gray-700">
-                Form is active (accepting registrations)
+                Form is active (manual control)
               </label>
             </div>
           </div>

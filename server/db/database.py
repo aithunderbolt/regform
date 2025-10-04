@@ -5,8 +5,8 @@ from typing import Optional, List, Dict, Any
 import os
 import uuid
 
-MASTER_DB = "server/forms_master.db"
-FORMS_DB_DIR = "server/db/forms"
+MASTER_DB = "forms_master.db"
+FORMS_DB_DIR = "db/forms"
 
 os.makedirs(FORMS_DB_DIR, exist_ok=True)
 
@@ -28,11 +28,22 @@ def init_master_db():
             banner TEXT,
             fields TEXT NOT NULL,
             is_active BOOLEAN DEFAULT 1,
+            start_date TEXT,
+            end_date TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             db_path TEXT NOT NULL
         )
     """)
+    
+    # Migration: Add start_date and end_date columns if they don't exist
+    try:
+        cursor.execute("SELECT start_date FROM forms LIMIT 1")
+    except sqlite3.OperationalError:
+        # Column doesn't exist, add it
+        cursor.execute("ALTER TABLE forms ADD COLUMN start_date TEXT")
+        cursor.execute("ALTER TABLE forms ADD COLUMN end_date TEXT")
+        print("Database migrated: Added start_date and end_date columns")
     
     conn.commit()
     conn.close()
@@ -59,7 +70,8 @@ def create_form_db(form_id: str) -> str:
     return db_path
 
 def create_form(title: str, description: Optional[str], banner: Optional[str], 
-                fields: List[Dict], is_active: bool = True) -> Dict:
+                fields: List[Dict], is_active: bool = True, start_date: Optional[str] = None,
+                end_date: Optional[str] = None) -> Dict:
     """Create a new form in the master database"""
     form_id = str(uuid.uuid4())
     db_path = create_form_db(form_id)
@@ -71,9 +83,9 @@ def create_form(title: str, description: Optional[str], banner: Optional[str],
     fields_json = json.dumps(fields)
     
     cursor.execute("""
-        INSERT INTO forms (form_id, title, description, banner, fields, is_active, created_at, updated_at, db_path)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (form_id, title, description, banner, fields_json, is_active, now, now, db_path))
+        INSERT INTO forms (form_id, title, description, banner, fields, is_active, start_date, end_date, created_at, updated_at, db_path)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (form_id, title, description, banner, fields_json, is_active, start_date, end_date, now, now, db_path))
     
     conn.commit()
     conn.close()
@@ -85,6 +97,8 @@ def create_form(title: str, description: Optional[str], banner: Optional[str],
         "banner": banner,
         "fields": fields,
         "is_active": is_active,
+        "start_date": start_date,
+        "end_date": end_date,
         "created_at": now,
         "updated_at": now,
         "db_path": db_path
@@ -128,7 +142,7 @@ def update_form(form_id: str, **kwargs) -> Optional[Dict]:
     cursor = conn.cursor()
     
     # Build update query dynamically
-    allowed_fields = ['title', 'description', 'banner', 'fields', 'is_active']
+    allowed_fields = ['title', 'description', 'banner', 'fields', 'is_active', 'start_date', 'end_date']
     update_fields = []
     values = []
     
@@ -183,7 +197,9 @@ def duplicate_form(form_id: str) -> Optional[Dict]:
         description=original['description'],
         banner=original['banner'],
         fields=original['fields'],
-        is_active=original['is_active']
+        is_active=original['is_active'],
+        start_date=original.get('start_date'),
+        end_date=original.get('end_date')
     )
     
     return new_form

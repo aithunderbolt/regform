@@ -4,6 +4,7 @@ from models.schemas import RegistrationSubmit, RegistrationResponse
 from db.database import save_registration, get_registrations, get_form_by_id
 from utils.validators import validate_registration_data
 from utils.exporters import export_to_csv, export_to_excel
+from utils.date_checker import is_form_active_by_date
 import io
 
 router = APIRouter()
@@ -17,8 +18,17 @@ async def submit_registration(registration: RegistrationSubmit, request: Request
         if not form:
             raise HTTPException(status_code=404, detail="Form not found")
         
+        # Check if form is manually inactive
         if not form['is_active']:
             raise HTTPException(status_code=400, detail="This form is no longer accepting registrations")
+        
+        # Check if form is active based on dates
+        is_date_active, date_message = is_form_active_by_date(
+            form.get('start_date'), 
+            form.get('end_date')
+        )
+        if not is_date_active:
+            raise HTTPException(status_code=400, detail=date_message or "This form is not currently accepting registrations")
         
         # Validate registration data
         validation_errors = validate_registration_data(registration.data, form['fields'])

@@ -39,6 +39,8 @@ class FormCreate(BaseModel):
     banner: Optional[str] = None
     fields: List[FieldConfig]
     is_active: bool = True
+    start_date: Optional[str] = None  # ISO format: YYYY-MM-DD or YYYY-MM-DDTHH:MM:SS
+    end_date: Optional[str] = None
 
 class FormUpdate(BaseModel):
     title: Optional[str] = None
@@ -46,6 +48,8 @@ class FormUpdate(BaseModel):
     banner: Optional[str] = None
     fields: Optional[List[FieldConfig]] = None
     is_active: Optional[bool] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
 
 class FormResponse(BaseModel):
     form_id: str
@@ -54,6 +58,8 @@ class FormResponse(BaseModel):
     banner: Optional[str]
     fields: List[FieldConfig]
     is_active: bool
+    start_date: Optional[str]
+    end_date: Optional[str]
     created_at: datetime
     updated_at: datetime
     public_link: str
@@ -67,6 +73,8 @@ class FormListItem(BaseModel):
     title: str
     description: Optional[str]
     is_active: bool
+    start_date: Optional[str]
+    end_date: Optional[str]
     created_at: datetime
     updated_at: datetime
     registration_count: int

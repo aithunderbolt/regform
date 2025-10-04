@@ -27,7 +27,9 @@ def create_new_form(form: FormCreate):
             description=form.description,
             banner=form.banner,
             fields=fields_list,
-            is_active=form.is_active
+            is_active=form.is_active,
+            start_date=form.start_date,
+            end_date=form.end_date
         )
         
         return FormResponse(
@@ -64,6 +66,8 @@ def list_forms(
                 title=form['title'],
                 description=form['description'],
                 is_active=form['is_active'],
+                start_date=form.get('start_date'),
+                end_date=form.get('end_date'),
                 created_at=form['created_at'],
                 updated_at=form['updated_at'],
                 registration_count=get_registration_count(form['form_id']),

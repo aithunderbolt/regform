@@ -23,6 +23,8 @@ export interface Form {
   banner?: string
   fields: FieldConfig[]
   is_active: boolean
+  start_date?: string
+  end_date?: string
   created_at: string
   updated_at: string
   public_link: string
@@ -35,6 +37,8 @@ export interface FormCreate {
   banner?: string
   fields: FieldConfig[]
   is_active: boolean
+  start_date?: string
+  end_date?: string
 }
 
 export interface FormUpdate {
@@ -43,6 +47,8 @@ export interface FormUpdate {
   banner?: string
   fields?: FieldConfig[]
   is_active?: boolean
+  start_date?: string
+  end_date?: string
 }
 
 export interface Registration {

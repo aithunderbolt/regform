@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Search, Copy, Edit, Trash2, Users, ExternalLink } from 'lucide-react'
+import { Plus, Search, Copy, Edit, Trash2, Users, ExternalLink, Calendar, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { formsApi } from '../api/forms'
 import { Form } from '../types'
-import { format } from 'date-fns'
+import { format, parseISO, isBefore, isAfter } from 'date-fns'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -57,6 +57,34 @@ export default function Dashboard() {
   const copyLink = (link: string) => {
     navigator.clipboard.writeText(link)
     toast.success('Link copied to clipboard')
+  }
+
+  const getFormStatus = (form: Form) => {
+    const now = new Date()
+    
+    if (!form.is_active) {
+      return { status: 'inactive', label: 'Inactive', color: 'bg-gray-100 text-gray-800' }
+    }
+    
+    try {
+      if (form.start_date) {
+        const startDate = parseISO(form.start_date)
+        if (isBefore(now, startDate)) {
+          return { status: 'scheduled', label: 'Scheduled', color: 'bg-blue-100 text-blue-800' }
+        }
+      }
+      
+      if (form.end_date) {
+        const endDate = parseISO(form.end_date)
+        if (isAfter(now, endDate)) {
+          return { status: 'closed', label: 'Closed', color: 'bg-red-100 text-red-800' }
+        }
+      }
+    } catch (error) {
+      console.error('Error parsing dates:', error)
+    }
+    
+    return { status: 'active', label: 'Active', color: 'bg-green-100 text-green-800' }
   }
 
   return (
@@ -128,33 +156,30 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {forms.map((form) => (
-              <div
-                key={form.form_id}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
-              >
-                {form.banner && (
-                  <img
-                    src={form.banner}
-                    alt={form.title}
-                    className="w-full h-32 object-cover"
-                  />
-                )}
-                <div className="p-5">
-                  <div className="flex items-start justify-between mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900 flex-1">
-                      {form.title}
-                    </h3>
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        form.is_active
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {form.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
+            {forms.map((form) => {
+              const formStatus = getFormStatus(form)
+              
+              return (
+                <div
+                  key={form.form_id}
+                  className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
+                >
+                  {form.banner && (
+                    <img
+                      src={form.banner}
+                      alt={form.title}
+                      className="w-full h-32 object-cover"
+                    />
+                  )}
+                  <div className="p-5">
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="text-lg font-semibold text-gray-900 flex-1">
+                        {form.title}
+                      </h3>
+                      <span className={`px-2 py-1 text-xs rounded-full ${formStatus.color}`}>
+                        {formStatus.label}
+                      </span>
+                    </div>
 
                   {form.description && (
                     <p className="text-sm text-gray-600 mb-4 line-clamp-2">
@@ -162,14 +187,48 @@ export default function Dashboard() {
                     </p>
                   )}
 
-                  <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                    <div className="flex items-center gap-1">
-                      <Users className="w-4 h-4" />
-                      <span>{form.registration_count}</span>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <Users className="w-4 h-4" />
+                        <span>{form.registration_count}</span>
+                      </div>
+                      <div>
+                        {format(new Date(form.created_at), 'MMM d, yyyy')}
+                      </div>
                     </div>
-                    <div>
-                      {format(new Date(form.created_at), 'MMM d, yyyy')}
-                    </div>
+                    
+                    {(form.start_date || form.end_date) && (
+                      <div className="flex items-start gap-2 text-xs text-gray-600 bg-gray-50 p-2 rounded">
+                        <Clock className="w-3 h-3 mt-0.5 flex-shrink-0" />
+                        <div className="space-y-1">
+                          {form.start_date && (
+                            <div>
+                              <span className="font-medium">Opens:</span>{' '}
+                              {(() => {
+                                try {
+                                  return format(parseISO(form.start_date), 'MMM d, yyyy h:mm a')
+                                } catch {
+                                  return form.start_date
+                                }
+                              })()}
+                            </div>
+                          )}
+                          {form.end_date && (
+                            <div>
+                              <span className="font-medium">Closes:</span>{' '}
+                              {(() => {
+                                try {
+                                  return format(parseISO(form.end_date), 'MMM d, yyyy h:mm a')
+                                } catch {
+                                  return form.end_date
+                                }
+                              })()}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -211,7 +270,8 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
         )}
       </div>
