@@ -147,7 +147,10 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
             rows={4}
             value={field.options?.join('\n') || ''}
             onChange={(e) => onChange({ 
-              options: e.target.value ? e.target.value.split('\n').filter(o => o.trim()) : [] 
+              options: e.target.value.split('\n')
+            })}
+            onBlur={(e) => onChange({
+              options: e.target.value.split('\n').filter(o => o.trim())
             })}
             placeholder="Option 1&#10;Option 2&#10;Option 3"
           />
