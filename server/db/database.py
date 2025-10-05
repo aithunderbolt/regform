@@ -117,8 +117,15 @@ def get_all_forms() -> List[Dict]:
     for row in rows:
         form = dict(row)
         form['fields'] = json.loads(form['fields'])
+        # Ensure datetime fields are strings
+        form['created_at'] = str(form['created_at'])
+        form['updated_at'] = str(form['updated_at'])
+        if form.get('start_date'):
+            form['start_date'] = str(form['start_date'])
+        if form.get('end_date'):
+            form['end_date'] = str(form['end_date'])
         forms.append(form)
-    
+
     return forms
 
 def get_form_by_id(form_id: str) -> Optional[Dict]:
@@ -133,6 +140,13 @@ def get_form_by_id(form_id: str) -> Optional[Dict]:
     if row:
         form = dict(row)
         form['fields'] = json.loads(form['fields'])
+        # Ensure datetime fields are strings
+        form['created_at'] = str(form['created_at'])
+        form['updated_at'] = str(form['updated_at'])
+        if form.get('start_date'):
+            form['start_date'] = str(form['start_date'])
+        if form.get('end_date'):
+            form['end_date'] = str(form['end_date'])
         return form
     return None
 
@@ -164,8 +178,17 @@ def update_form(form_id: str, **kwargs) -> Optional[Dict]:
     cursor.execute(query, values)
     conn.commit()
     conn.close()
-    
-    return get_form_by_id(form_id)
+
+    form = get_form_by_id(form_id)
+    if form:
+        # Ensure datetime fields are strings
+        form['created_at'] = str(form['created_at'])
+        form['updated_at'] = str(form['updated_at'])
+        if form.get('start_date'):
+            form['start_date'] = str(form['start_date'])
+        if form.get('end_date'):
+            form['end_date'] = str(form['end_date'])
+    return form
 
 def delete_form(form_id: str) -> bool:
     """Delete a form and its database"""
@@ -201,7 +224,15 @@ def duplicate_form(form_id: str) -> Optional[Dict]:
         start_date=original.get('start_date'),
         end_date=original.get('end_date')
     )
-    
+
+    # Ensure datetime fields are strings
+    new_form['created_at'] = str(new_form['created_at'])
+    new_form['updated_at'] = str(new_form['updated_at'])
+    if new_form.get('start_date'):
+        new_form['start_date'] = str(new_form['start_date'])
+    if new_form.get('end_date'):
+        new_form['end_date'] = str(new_form['end_date'])
+
     return new_form
 
 def save_registration(form_id: str, data: Dict[str, Any], ip_address: Optional[str] = None) -> Dict:

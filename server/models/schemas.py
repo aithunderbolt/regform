@@ -60,8 +60,8 @@ class FormResponse(BaseModel):
     is_active: bool
     start_date: Optional[str]
     end_date: Optional[str]
-    created_at: datetime
-    updated_at: datetime
+    created_at: str
+    updated_at: str
     public_link: str
     registration_count: int = 0
 
@@ -75,8 +75,8 @@ class FormListItem(BaseModel):
     is_active: bool
     start_date: Optional[str]
     end_date: Optional[str]
-    created_at: datetime
-    updated_at: datetime
+    created_at: str
+    updated_at: str
     registration_count: int
     public_link: str
 
@@ -88,7 +88,7 @@ class RegistrationResponse(BaseModel):
     registration_id: str
     form_id: str
     data: Dict[str, Any]
-    submitted_at: datetime
+    submitted_at: str
     ip_address: Optional[str] = None
 
     class Config:

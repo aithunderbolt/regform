@@ -7,10 +7,10 @@ interface FieldEditorProps {
 
 export default function FieldEditor({ field, onChange }: FieldEditorProps) {
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Label *
           </label>
           <input
@@ -22,7 +22,7 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Placeholder
           </label>
           <input
@@ -34,33 +34,33 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3">
-        <label className="flex items-center gap-2">
+      <div className="flex gap-6 p-4 bg-white/30 dark:bg-gray-700/30 rounded-xl backdrop-blur-sm">
+        <label className="flex items-center gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={field.required}
             onChange={(e) => onChange({ required: e.target.checked })}
-            className="w-4 h-4 text-primary-600 rounded"
+            className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
           />
-          <span className="text-sm font-medium text-gray-700">Required</span>
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Required</span>
         </label>
 
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-3 cursor-pointer">
           <input
             type="checkbox"
             checked={field.unique}
             onChange={(e) => onChange({ unique: e.target.checked })}
-            className="w-4 h-4 text-primary-600 rounded"
+            className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
           />
-          <span className="text-sm font-medium text-gray-700">Unique</span>
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Unique</span>
         </label>
       </div>
 
       {/* Text/Textarea specific options */}
       {(field.field_type === 'text' || field.field_type === 'textarea') && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Min Length
             </label>
             <input
@@ -73,7 +73,7 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Max Length
             </label>
             <input
@@ -86,7 +86,7 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Character Type
             </label>
             <select
@@ -104,9 +104,9 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
 
       {/* File specific options */}
       {field.field_type === 'file' && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Max File Size (KB)
             </label>
             <input
@@ -120,7 +120,7 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Allowed Types (comma separated)
             </label>
             <input
@@ -139,11 +139,11 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
       {/* Select/Radio/Checkbox options */}
       {(field.field_type === 'select' || field.field_type === 'radio' || field.field_type === 'checkbox') && (
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Options (one per line)
           </label>
           <textarea
-            className="input"
+            className="input min-h-[120px]"
             rows={4}
             value={field.options?.join('\n') || ''}
             onChange={(e) => onChange({ 
@@ -158,13 +158,14 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
       )}
 
       {/* Custom regex validation */}
-      <details className="border border-gray-200 rounded-lg p-3">
-        <summary className="cursor-pointer text-sm font-medium text-gray-700">
+      <details className="bg-white/30 dark:bg-gray-700/30 rounded-xl p-4 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50">
+        <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+          <span className="text-indigo-500">⚙️</span>
           Advanced: Custom Validation
         </summary>
-        <div className="mt-3 space-y-3">
+        <div className="mt-4 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Regex Pattern
             </label>
             <input
@@ -177,7 +178,7 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Error Message
             </label>
             <input
@@ -193,4 +194,3 @@ export default function FieldEditor({ field, onChange }: FieldEditorProps) {
     </div>
   )
 }
-
